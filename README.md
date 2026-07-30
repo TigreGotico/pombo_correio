@@ -2,22 +2,28 @@
 
 ## Overview
 
-This repository provides an automated browser controller using Selenium and Selenium Wire. It includes classes and methods for handling browser sessions, managing events, interacting with web elements, and handling browser extensions. The primary goal is to simplify browser automation tasks such as web scraping, testing, and automated interactions with web pages.
+Pombo Correio is a wrapper around Selenium and Selenium Wire for driving Firefox from Python. It manages a browser session, finds and interacts with page elements by CSS selector or XPath, tracks tabs, loads extensions, and captures screenshots. Each action fires an event, so a caller can register handlers to observe scraping or automation progress.
 
 ## Features
 
-- **Browser Session Management**: Start, stop, and manage browser sessions with ease.
-- **Event Handling**: Define custom handlers for various browser events like opening URLs, clicking elements, switching tabs, etc.
-- **Element Interaction**: Search, click, send keys, and submit forms using both CSS selectors and XPath.
-- **Extension Management**: Load and manage default browser extensions such as ad blockers and cookie managers.
-- **Headless Mode**: Run the browser in headless mode for faster execution and use in CI/CD pipelines.
-- **Screenshot Capture**: Capture and save screenshots of the current browser view.
+- **Browser session management**: start and stop a Firefox session with a context manager.
+- **Event handling**: register handlers for events such as opening a URL, clicking an element, or switching tabs.
+- **Element interaction**: find, click, send keys to, and submit elements by CSS selector or XPath.
+- **Extension management**: load Firefox extensions from a folder, including default ad-blocker and cookie-consent extensions.
+- **Headless mode**: run Firefox without a visible window, for CI pipelines.
+- **Screenshot capture**: save a screenshot of the current browser view.
+
+## Install
+
+```bash
+pip install selenium selenium-wire
+```
+
+Also install `geckodriver` from the [official releases page](https://github.com/mozilla/geckodriver/releases). If you do not provide a `geckodriver` path, Pombo Correio uses the system Firefox install if one is available.
 
 ## Usage
 
-To demonstrate the capabilities of this repository, let’s create a simple script that uses the `FirefoxBrowser` class to interact with the [Inspirobot](https://inspirobot.me/) website. The script will automatically generate a new inspirational image and retrieve the URL of the generated image.
-
-### Example Script
+This example uses the `FirefoxBrowser` class to open the [Inspirobot](https://inspirobot.me/) website, generate an image, and retrieve its URL.
 
 ```python
 from pombo_correio import FirefoxBrowser
@@ -32,7 +38,7 @@ class Inspirobot(FirefoxBrowser):
         picture = self.wait_for_css_selector(".generated-image")
         return self.get_element_attribute(picture, "src")
 
-geckodriver =  "path/to/geckodriver" # optional, set to None to use system firefox
+geckodriver = "path/to/geckodriver"  # optional, set to None to use system Firefox
 # https://github.com/mozilla/geckodriver/releases
 
 # Using context manager
@@ -41,34 +47,23 @@ with Inspirobot(geckodriver=geckodriver) as bot:
     print(url)
 ```
 
-### How It Works
+The `Inspirobot` class extends `FirefoxBrowser` and adds a `generate()` method. The context manager opens the session on enter and closes it on exit. `generate()` navigates to the homepage, clicks the button that starts image generation, waits for the generated image to appear, and reads its `src` attribute.
 
-1. **Class Definition**: The `Inspirobot` class extends `FirefoxBrowser` and defines a method `generate()` to automate the process of generating and retrieving an inspirational image.
-
-2. **Browser Navigation**: The script navigates to the Inspirobot homepage, clicks the "Generate" button, waits for the image to appear, and then retrieves the URL of the image.
-
-### Requirements
-
-- **Python**: Make sure you have Python installed.
-- **Selenium and Selenium Wire**: Install these packages using pip:
-  ```bash
-  pip install selenium selenium-wire
-  ```
-- **Geckodriver**: Download `geckodriver` from the [official releases page](https://github.com/mozilla/geckodriver/releases) 
-
-> **NOTE** - if Geckodriver is not provided the system firefox install will be used if available
-
-### Output
-
-After running the script, you should see an output like this:
+Running the script prints a URL like this:
 
 ```
 https://generated.inspirobot.me/a/1Derv5MQe0.jpg
 ```
 
-This URL points to the newly generated inspirational image on Inspirobot.
+## Related projects
+
+- [OVOSHatchery/ovos-PHAL-plugin-slave-browser](https://github.com/OVOSHatchery/ovos-PHAL-plugin-slave-browser) — a Firefox browser service for Mycroft/OVOS that exposes browser control over the OVOS message bus, an earlier approach to the same problem.
 
 ## Acknowledgements
 
 - [Selenium](https://www.selenium.dev/)
 - [Selenium Wire](https://github.com/wkeeling/selenium-wire)
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
